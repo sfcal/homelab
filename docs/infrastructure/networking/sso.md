@@ -5,7 +5,7 @@
 ## How It Works
 
 1. Caddy asks oauth2-proxy before proxying a flagged service.
-2. No session for that domain: the browser is sent to Kanidm and comes back to the page it asked for.
+2. No session for that domain: the browser is sent to Kanidm and comes back to the page it asked for. Only a page load is sent there: a request the browser marks with `Sec-Fetch-Mode: navigate`, or one that asks for HTML (a service worker that passes a page load on, like Hermes WebUI's, sends it without the mark). A page's background requests get a `401`, so an open tab that keeps polling doesn't start a login with every request. Each login in progress has a cookie of its own, so several tabs can log in at the same moment.
 3. oauth2-proxy then sets a cookie for the service's domain, so the other flagged services on that domain open directly.
 4. The first visit to a flagged service on another domain passes through Kanidm without asking for the password again.
 
@@ -259,7 +259,7 @@ Its secret is `kanidm_miniflux_client_secret` in LDN's secrets (section `app_min
 
 ## Good to Know
 
-- Each domain's cookie lasts 12 hours. When it has ended, an open app does not renew it by itself: it shows errors or its own login box (Proxmox says "Login failed"). Reload the page.
+- Each domain's cookie lasts 7 days (168 hours). When it has ended, an open app does not renew it by itself: it shows errors or its own login box (Proxmox says "Login failed"). Reload the page.
 - To log out of a domain, open `/oauth2/sign_out` on any flagged name of that domain.
 - If oauth2-proxy is down, flagged services answer `502`. If Kanidm is down, domains that already have a cookie keep working and new logins fail. Unflagged services are not affected.
 - A site's LAN reaches `100.116.40.99` through a static route on its UDM to the site's networking VM. A tailnet device away from home finds the name through the tailnet's split DNS route for `auth.5am.cloud`.

@@ -148,7 +148,7 @@ Install node-exporter on a host before the monitoring deploy that adds it as a t
 
 Homepage's status dots and the node exporters reach every backend by IP address, so they stay green when the site's DNS, Caddy or a certificate fails. blackbox-exporter closes that gap. It runs next to Prometheus on the monitoring VM and, once a minute, requests `https://<name>.<domain>/` for every name the site's Caddy serves, resolving it through the site's BIND like any browser on the LAN. The list is the Caddyfile's: every entry of `services` with `proxied: true`, so a new proxied name is checked after the next monitoring deploy. ldn's also requests `https://auth.5am.cloud` (`prometheus_blackbox_targets`), the login page that Kanidm serves on the VPS.
 
-Redirects are not followed (`files/blackbox.yml`). A name behind the login answers `302` without its backend being asked, which still shows that DNS, Caddy and the certificate work; a name without the login (Plex, KOSync, Kasm, MicroBin) answers from its backend. The alert rules read two of the results:
+Redirects are not followed (`files/blackbox.yml`). A name behind the login answers `401` without its backend being asked, which still shows that DNS, Caddy and the certificate work; a name without the login (Plex, KOSync, Kasm, MicroBin) answers from its backend. The alert rules read two of the results:
 
 | Metric | Meaning |
 |--------|---------|
@@ -242,6 +242,8 @@ A new dashboard either binds to one site's uid or gets a datasource variable (ty
 ### Alerting
 
 Grafana checks both sites once a minute and sends mail when something is wrong. It runs on the VPS, outside both sites, so it also notices when a whole site stops answering. Nothing watches the VPS itself, by choice (it is hosted at OVH): while it is down, no alert is sent.
+
+**Paused since 2026-12-01.** Every rule has `isPaused: true` because the alerts sent too much mail. A paused rule is not evaluated and sends nothing; the page lists it as paused. To turn the alerts back on, remove those lines (all of them, or a rule's own) and deploy the dashboard.
 
 The rules, the contact point and the notification policy are provisioned from one file, `files/grafana/provisioning/alerting/alerting.yml`. They show in Grafana under **Alerting** (**http://dashboard:3000/alerting/list** lists what is firing) and can't be edited there: change the file and deploy. Grafana stops at start when it can't read the file (a misspelt duration is enough; its log says `Failed to provision alerting`), so open that page after a deploy.
 
@@ -422,7 +424,7 @@ curl -s http://10.2.20.30:9428/select/logsql/query -d limit=50 \
 | One unit | `{site="ldn",host="networking"} _SYSTEMD_UNIT:="named.service" _time:1h` |
 | A word, across a site | `{site="wil",container_name!="blackbox-exporter"} error _time:15m` |
 
-blackbox-exporter logs an `ERROR` for every name that answers with a login redirect (it wants a `2xx`; the alert rules read the status code instead), which is why the word search leaves it out.
+blackbox-exporter logs an `ERROR` for every name behind the login (they answer `401` and it wants a `2xx`; the alert rules read the status code instead), which is why the word search leaves it out.
 
 To see which hosts are sending, and how much:
 

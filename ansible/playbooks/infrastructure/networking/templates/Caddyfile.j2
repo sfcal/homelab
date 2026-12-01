@@ -4,6 +4,10 @@
 
 # Login check for services with `auth: true`. Caddy asks oauth2-proxy; a browser
 # without a session is sent to Kanidm's login page and back to where it was.
+# Only page loads are sent there: a page's background requests get the 401, so
+# an app that keeps polling doesn't start a login with every request. A page
+# load is marked `Sec-Fetch-Mode: navigate` or asks for HTML: a service worker
+# that passes a page load on (Hermes WebUI's) sends it without the mark.
 (login) {
         handle /oauth2/* {
                 reverse_proxy oauth2-proxy:4180
@@ -13,6 +17,11 @@
                         uri /oauth2/auth
                         @unauthorized status 401
                         handle_response @unauthorized {
+                                @background {
+                                        not header Sec-Fetch-Mode navigate
+                                        not header Accept *text/html*
+                                }
+                                respond @background 401
                                 rewrite * /oauth2/start
                                 reverse_proxy oauth2-proxy:4180 {
                                         method GET
