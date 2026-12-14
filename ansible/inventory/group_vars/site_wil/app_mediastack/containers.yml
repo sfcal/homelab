@@ -13,7 +13,7 @@ media_stack_deploy_path: "/opt/media-stack"   # compose.yaml
 media_stack_data_path: "/var/lib/media-stack"       # per-service config/state dirs
 
 # Host IP (used for pulsarr baseUrl)
-media_stack_host_ip: "10.2.0.5"
+media_stack_host_ip: "10.2.20.5"
 
 # Container images
 # renovate: datasource=docker
@@ -39,6 +39,4 @@ houndarr_image: "ghcr.io/av1155/houndarr:v1.13.3"
 # renovate: datasource=docker
 tdarr_image: "ghcr.io/haveagitgat/tdarr:3.07.00"
 # renovate: datasource=docker
-wizarr_image: "ghcr.io/wizarrrr/wizarr:latest"
-# renovate: datasource=docker
-node_exporter_image: "prom/node-exporter:v1.12.1"
+wizarr_image: "ghcr.io/wizarrrr/wizarr:v2026.2.1"

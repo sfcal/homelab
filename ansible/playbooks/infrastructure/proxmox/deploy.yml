@@ -15,9 +15,9 @@
         install_recommends: false
         state: present
 
-    # pve-ldn only (b50_num_vfs, site_ldn/infra_proxmox). Creates the Intel Arc
-    # Pro B50's SR-IOV VFs now and at every boot, before pve-guests starts the
-    # VMs that map them (hostpciN: mapping=b50-vfN).
+    # Where b50_num_vfs is set (site_<env>/infra_proxmox: both hosts). Creates
+    # the Intel Arc Pro B50's SR-IOV VFs now and at every boot, before
+    # pve-guests starts the VMs that map them (hostpciN: mapping=b50-vfN).
     - name: Create the B50's SR-IOV VFs.
       when: b50_num_vfs is defined
       block:

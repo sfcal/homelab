@@ -69,3 +69,12 @@ wil_services:
     backend_port: 8082
     proxied: true
     auth: true
+
+  # marimo on the Mac mini (custom playbook: playbooks/apps/marimo). The port
+  # repeats marimo_port in site_wil/app_marimo/vars.yml, and the compose
+  # template names this address in --allow-origins: change them together.
+  - name: marimo
+    backend_host: 10.2.0.10
+    backend_port: 2718
+    proxied: true
+    auth: true

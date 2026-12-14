@@ -30,13 +30,14 @@ task ansible:ping ENV=wil
 | `deploy-logging` | Log shipper (Vector, through the `common` role) on every VM of the site |
 | `deploy-dashboard` | Grafana, Homepage, Uptime Kuma and Kanidm on the OVH VPS |
 | `deploy-netboot` | netboot.xyz PXE re-imaging |
-| `deploy-proxmox` | Proxmox hosts: node-exporter; on pve-ldn SR-IOV GPU VFs, PCI resource mappings |
+| `deploy-proxmox` | Proxmox hosts: node-exporter; SR-IOV GPU VFs, PCI resource mapping check |
 | `deploy-media` | Plex and *arr stack |
 | `deploy-frigate` | Frigate NVR |
 | `deploy-gaming` | Gaming stacks: Steam Headless and RomM (ldn) |
 | `deploy-hermes` | Hermes Agent on the Mac mini (wil): the Hermes and web UI containers, Claude Code and the Claude subscription plugin |
 | `deploy-ignis` | Ignis on the Mac mini (wil) |
 | `deploy-calibre` | Calibre-Web Automated on the Mac mini (wil) |
+| `deploy-marimo` | marimo on the Mac mini (wil) |
 | `deploy-app APP=<name>` | Single data-driven app |
 | `ping` | Test connectivity to all hosts of the site |
 
@@ -84,7 +85,7 @@ Infrastructure services have dedicated playbooks in `ansible/playbooks/infrastru
 | `apps/kasm/deploy.yml` | `app_kasm` | Kasm on the work VM (ldn), workspace images from `files/` |
 | `apps/kasm-agent/deploy.yml` | `app_kasm_agent` | Second Kasm agent for Deluge (OVH VPS) |
 | `netboot/deploy.yml` | `infra_netboot` | netboot.xyz |
-| `proxmox/deploy.yml` | `infra_proxmox` | node-exporter on both hypervisors; SR-IOV GPU VFs and PCI mappings on pve-ldn (no `common` role: they are not Ubuntu VMs) |
+| `proxmox/deploy.yml` | `infra_proxmox` | node-exporter, SR-IOV GPU VFs and the PCI mapping check on both hypervisors (no `common` role: they are not Ubuntu VMs) |
 | `logging/deploy.yml` | `infrastructure:apps` | Runs `common`, and with it the log shipper, on every VM of the site in one go |
 
 ### Data-Driven Apps
@@ -117,6 +118,7 @@ Apps that need more than Docker Compose (e.g., media stack with NFS mounts) have
 | Hermes Agent | Runs against the Mac mini as `smithers`, without root: starts the Hermes and web UI containers in OrbStack, updates Claude Code and the plugin, gives the skills their keys and settings, and sets up node-exporter on macOS itself |
 | Ignis | Runs against the Mac mini as `smithers`, without root: starts the Ignis container in OrbStack |
 | Calibre-Web Automated | Runs against the Mac mini as `smithers`, without root: starts its container in OrbStack |
+| marimo | Runs against the Mac mini as `smithers`, without root: pulls the image and starts its container in OrbStack |
 
 ## Roles
 

@@ -77,6 +77,7 @@ Taskfile.yaml               Root task runner entry point
 | Kasm | `app_kasm` | Browser-based desktops |
 | KOReader Sync | `app_kosync` | KOReader reading-progress sync server |
 | Squid | `app_squid` | Forward proxy: the browser Hermes drives in wil goes out through ldn |
+| marimo | `app_marimo` | Notebooks of the ml-research repo (the Mac mini in wil) |
 | MicroBin | `app_work` | Pastebin |
 | Miniflux | `app_miniflux` | RSS reader |
 | Restreamer | `app_work` | Video streaming relay |

@@ -30,12 +30,12 @@ Only services with `proxied: true` and `enabled: true` (default) generate Caddy 
 
     @plex host plex.5am.video
     handle @plex {
-        reverse_proxy 10.2.0.5:32400
+        reverse_proxy 10.2.20.5:32400
     }
 
     @sonarr host sonarr.5am.video
     handle @sonarr {
-        reverse_proxy 10.2.0.5:8989
+        reverse_proxy 10.2.20.5:8989
     }
 }
 ```
@@ -101,7 +101,7 @@ IP address of the backend service.
 **Type:** `string`
 
 ```yaml
-backend_host: 10.2.0.5
+backend_host: 10.2.20.5
 ```
 
 ---
@@ -278,7 +278,7 @@ Plex requires header forwarding, host header override, gzip encoding, and an inc
 
 ```yaml
 - name: plex
-  backend_host: 10.2.0.5
+  backend_host: 10.2.20.5
   backend_port: 32400
   proxied: true
   encode: gzip

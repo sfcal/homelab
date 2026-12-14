@@ -1,5 +1,5 @@
-# Managed by Ansible (infrastructure/dashboard). The VPS's only public site:
-# Uptime Kuma's badges, for the README. Everything else in Uptime Kuma, its
+# Managed by Ansible (infrastructure/dashboard). The VPS's public sites: Uptime
+# Kuma's badges, for the README, and for now Plex (below). Everything else in Uptime Kuma, its
 # login included, is on the tailnet only (http://dashboard:3001). Its
 # certificate comes from Let's Encrypt over port 80/443.
 uptime.ext.5am.cloud {
@@ -10,6 +10,15 @@ uptime.ext.5am.cloud {
 	handle {
 		respond 404
 	}
+}
+
+# TEMPORARY (2026-12-03): Plex for London viewers. wil's own route to London
+# loses packets (Lumen to Colt), so this crosses the Atlantic on OVH's network:
+# viewer, then here, then wil's Caddy over the tailnet. In use while Plex's
+# Custom server access URLs names it. Remove together with its entry in
+# site_wil/proxy/ext.5am.cloud.yml and its Cloudflare record.
+plex.ext.5am.cloud {
+	reverse_proxy https://plex.5am.video
 }
 
 # Any other name on the public listener, auth.5am.cloud included (Caddy shares

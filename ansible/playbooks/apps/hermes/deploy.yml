@@ -140,7 +140,7 @@
     - name: Block delete calls to the media server.
       ansible.builtin.command: >-
         docker exec hermes hermes config set approvals.deny
-        '["*DELETE*10.2.0.5*", "*10.2.0.5*DELETE*"]'
+        '["*DELETE*10.2.20.5*", "*10.2.20.5*DELETE*"]'
       changed_when: false
 
     # --- node-exporter ---

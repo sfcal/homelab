@@ -1,0 +1,43 @@
+---
+# Runs in OrbStack on the Mac mini. Deployed to /Users/smithers/marimo.
+services:
+  # The notebook server of github.com/sfcal/ml-research. The image holds only
+  # the Python environment (that repo's uv.lock); the notebooks are the repo's
+  # folder in iCloud Drive, below.
+  marimo:
+    image: {{ marimo_image }}
+    container_name: marimo
+    restart: unless-stopped
+    # OrbStack publishes this on the Mac's own address too: Caddy on wil's
+    # networking VM reaches it at 10.2.0.10:{{ marimo_port }}.
+    ports:
+      - "{{ marimo_port }}:2718"
+    # The image's own command, with --allow-origins added: marimo closes a
+    # notebook's connection ("kernel not found") unless the address in the
+    # browser is named there. The password is marimo's own: a notebook runs
+    # any code, and the port above answers on the wil network without the
+    # Kanidm login.
+    command:
+      - marimo
+      - edit
+      - --host=0.0.0.0
+      - --port=2718
+      - --headless
+      - --no-sandbox
+      - --allow-origins=https://marimo.wil.5am.cloud
+      - --token-password={{ marimo_token_password }}
+    volumes:
+      # The repo's folder in the Mac's iCloud Drive, writable: notebooks
+      # edited in the browser are these files, and they sync to iCloud. If the
+      # folder is missing (iCloud signed out) the container doesn't start,
+      # instead of Docker making an empty folder inside iCloud Drive.
+      - type: bind
+        source: /Users/smithers/Library/Mobile Documents/com~apple~CloudDocs/Documents/Projects/ML Research
+        target: /workspace
+        bind:
+          create_host_path: false
+      # Hugging Face and torch-hub downloads, kept across restarts.
+      - cache:/home/marimo/.cache
+
+volumes:
+  cache:

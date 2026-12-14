@@ -1,0 +1,57 @@
+---
+# marimo runs on the Mac mini in wil, in a container that OrbStack runs as the
+# user smithers, next to Hermes (playbooks/apps/hermes). Nothing here needs
+# root, and the common role (apt) is skipped. OrbStack is installed once by
+# hand (docs/infrastructure/hermes.md).
+- name: Deploy marimo
+  hosts: app_marimo
+  become: false
+
+  # ssh gives a bare PATH. OrbStack keeps docker under ~/.orbstack: its link
+  # at /var/run/docker.sock would need root.
+  environment:
+    PATH: /Users/smithers/.orbstack/bin:/usr/bin:/bin:/usr/sbin:/sbin
+    DOCKER_HOST: unix:///Users/smithers/.orbstack/run/docker.sock
+
+  tasks:
+    - name: Check that OrbStack is running.
+      ansible.builtin.command: docker info
+      register: marimo_docker
+      changed_when: false
+      failed_when: false
+
+    - name: Stop if it isn't.
+      ansible.builtin.assert:
+        that: marimo_docker.rc == 0
+        fail_msg: >-
+          Install OrbStack by hand first, at the Mac's desktop, and leave it
+          running (docs/infrastructure/hermes.md).
+
+    # The shared docker_service role isn't used: it writes to /opt as root.
+    - name: Create the folder for compose.yaml.
+      ansible.builtin.file:
+        path: /Users/smithers/marimo
+        state: directory
+        mode: "0755"
+
+    - name: Write compose.yaml.
+      ansible.builtin.template:
+        src: "{{ playbook_dir }}/templates/compose.yaml.j2"
+        dest: /Users/smithers/marimo/compose.yaml
+        # It holds marimo's password.
+        mode: "0600"
+
+    # The image has one tag, latest, so this is how a rebuilt image gets here.
+    # The docker command, not Ansible's image module: that one needs Python's
+    # requests library, which the Mac doesn't have.
+    - name: Pull marimo's image.
+      ansible.builtin.command: docker pull {{ marimo_image }}
+      register: marimo_pull
+      changed_when: "'Downloaded newer image' in marimo_pull.stdout"
+
+    # `compose up` recreates the container only when its definition or image
+    # changed. That stops every running notebook.
+    - name: Start marimo.
+      community.docker.docker_compose_v2:
+        project_src: /Users/smithers/marimo
+        state: present

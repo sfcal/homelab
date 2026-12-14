@@ -21,13 +21,14 @@ task --list-all
 | `task ansible:deploy-kasm ENV=ldn` | Kasm on the work VM, and its custom workspace images |
 | `task ansible:deploy-kasm-agent ENV=ovh` | Kasm agent for Deluge on the OVH VPS |
 | `task ansible:deploy-netboot ENV=ldn` | netboot.xyz PXE re-imaging |
-| `task ansible:deploy-proxmox ENV=ldn` | Proxmox hosts: node-exporter; on pve-ldn SR-IOV GPU VFs, PCI resource mappings |
+| `task ansible:deploy-proxmox ENV=ldn` | Proxmox hosts: node-exporter; SR-IOV GPU VFs, PCI resource mapping check |
 | `task ansible:deploy-media ENV=wil` | Plex and *arr stack |
 | `task ansible:deploy-frigate ENV=wil` | Frigate NVR |
 | `task ansible:deploy-gaming ENV=ldn` | Gaming stacks: Steam Headless and RomM (ldn) |
 | `task ansible:deploy-hermes ENV=wil` | Hermes Agent on the Mac mini: the Hermes and web UI containers, Claude Code and the Claude subscription plugin |
 | `task ansible:deploy-ignis ENV=wil` | Ignis (Obsidian in the browser) on the Mac mini |
 | `task ansible:deploy-calibre ENV=wil` | Calibre-Web Automated (the e-book library) on the Mac mini |
+| `task ansible:deploy-marimo ENV=wil` | marimo (the ml-research notebooks) on the Mac mini |
 | `task ansible:deploy-app ENV=wil APP=<name>` | Deploy a single data-driven app |
 | `task ansible:deploy-ci-access ENV=wil` | Create the CI deploy user on hosts the deploy workflow targets |
 | `task ansible:ping ENV=wil` | Test connectivity to all hosts of the site |

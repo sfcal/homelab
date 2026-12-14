@@ -68,6 +68,25 @@ Once a mail server is set up in its settings, the login form gains a **Forgot Pa
 ssh smithers@10.2.0.10 "~/.orbstack/bin/docker exec -e CALIBRE_DBPATH=/config -w /app/calibre-web-automated calibre-web-automated s6-setuidgid abc python3 cps.py -s '<user>:<new password>'"
 ```
 
+## marimo
+
+[marimo](https://marimo.io) serves the notebooks of [sfcal/ml-research](https://github.com/sfcal/ml-research) at `https://marimo.wil.5am.cloud`, behind the Kanidm login. It is a container on the Mac mini in wil, in OrbStack next to [Hermes](hermes.md), with its own playbook. Deploy with `task ansible:deploy-marimo ENV=wil`.
+
+- **Notebooks:** the container's `/workspace` is the folder `Documents/Projects/ML Research` of the Mac's iCloud Drive, mounted writable. A notebook edited in the browser is that file, and it syncs to iCloud and from there to your own Mac. So do `pyproject.toml` and `uv.lock` when marimo's "install missing package" prompt adds a package.
+- **Password:** marimo asks for its own password after the Kanidm login. It is `marimo_token_password` in wil's secrets:
+
+    ```bash
+    sops decrypt --extract '["marimo_token_password"]' ansible/inventory/group_vars/site_wil/secrets.sops.yml
+    ```
+
+- **The address:** a notebook connects only from `https://marimo.wil.5am.cloud`. marimo closes the connection from any other address in the browser, and the page says "kernel not found". The compose file names the address in `--allow-origins`: a new name goes there too.
+- **The port:** 2718 on the Mac answers on the wil network and the tailnet without Caddy, at `http://10.2.0.10:2718`, with the same password. The login and the file list work there, a notebook doesn't (see above). A script that knows the password can still run code through it, so the password stays even with Kanidm in front.
+- **Logs:** marimo prints its address with the password in it at each start, so `docker logs marimo` shows it.
+- **The image:** `ghcr.io/sfcal/ml-research-marimo:latest` holds only the Python environment (that repo's `uv.lock`, torch for the CPU). After changing dependencies, build and push it from the ml-research repo, then deploy: every deploy pulls the image again, and a newer one recreates the container, which stops every running notebook. A package added from the browser lasts until then.
+- **Memory:** OrbStack gives all its containers 8 GB together.
+- **Downloads:** Hugging Face and torch-hub files go to the Docker volume `marimo_cache`, which outlives the container.
+- **iCloud:** what holds for Hermes's mount holds here too (see [Files on the Mac](hermes.md#files-on-the-mac)): a file still in iCloud takes about a second the first time it is read, and signed out of iCloud the container doesn't start. marimo reads every `.py` file to list the notebooks and gives up after a few seconds (`Timeout during file scan` in its log), so after many new files arrive at once the list is incomplete until the Mac has downloaded them.
+
 ## Kasm
 
 Kasm (ldn, on the `work` VM, `https://kasm.ldn.5am.cloud`) is the LinuxServer image, which runs Kasm's own Docker daemon inside the container. Its state is under `/var/lib/kasm/`. Deploy with `task ansible:deploy-kasm ENV=ldn`.

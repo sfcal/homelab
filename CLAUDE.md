@@ -21,7 +21,7 @@ All operations go through `task`. Pattern: `task <namespace>:<operation> ENV=<en
 
 ```
 task ansible:deploy-<service> ENV=wil    # Deploy a service
-task ansible:deploy-proxmox ENV=ldn      # Proxmox hosts (group infra_proxmox): node-exporter; on pve-ldn SR-IOV GPU VFs + PCI mappings
+task ansible:deploy-proxmox ENV=ldn      # Proxmox hosts (group infra_proxmox): node-exporter; SR-IOV GPU VFs (Arc Pro B50, both hosts) + PCI mapping check
 task ansible:deploy-logging ENV=wil      # Log shipper (Vector, through the common role) on every VM of the site
 task terraform:deploy ENV=wil            # Deploy all VMs
 task terraform:deploy-vm ENV=wil VM=key  # Deploy specific VM
@@ -58,7 +58,7 @@ Network ranges: wil=10.2.x.x, ldn=10.3.x.x, ovh=none (VPS 135.148.219.216, tailn
 - Section comments: `# --- Section Name ---`
 
 ### Ansible Playbook Pattern
-Every playbook follows this structure (exceptions: `infrastructure/proxmox/deploy.yml` targets the PVE host itself and `apps/hermes/deploy.yml`, `apps/ignis/deploy.yml` and `apps/calibre/deploy.yml` the Mac mini in wil, where Hermes, Ignis and Calibre-Web Automated run in OrbStack containers, as the user `smithers` with no root and everything under `/Users/smithers`; all four skip the `common` role on purpose):
+Every playbook follows this structure (exceptions: `infrastructure/proxmox/deploy.yml` targets the PVE host itself and `apps/hermes/deploy.yml`, `apps/ignis/deploy.yml`, `apps/calibre/deploy.yml` and `apps/marimo/deploy.yml` the Mac mini in wil, where Hermes, Ignis, Calibre-Web Automated and marimo run in OrbStack containers, as the user `smithers` with no root and everything under `/Users/smithers`; all five skip the `common` role on purpose):
 ```yaml
 ---
 - name: Deploy <Service>
@@ -154,7 +154,7 @@ sops decrypt ansible/inventory/group_vars/site_wil/secrets.sops.yml
 
 Renovate merges that touch `ansible/inventory/group_vars/` deploy automatically via `.github/workflows/deploy.yml` (GitHub-hosted runner → Tailscale `tag:ci` → `deploy` user). See `docs/guides/gitops.md`.
 - Auto-deploy allowlist lives in `.github/scripts/deploy-plan.sh` (`PLAYBOOK_FOR`); keep it in sync with the host pattern in `ansible/playbooks/ci-access.yml` (`task ci:known-hosts` reads its hosts from that playbook)
-- Renovate never automerges image bumps CI can't deploy (`matchFileNames` rule in `renovate.json`: `infra_ca`, `infra_networking`, `app_hermes`, `app_ignis`, `app_calibre`, `site_ovh/`, `all/` (Vector, the log shipper), Caddy's `Dockerfile.j2`); a group that pins an image and stays off the allowlist belongs in that rule. Automerges happen before 06:00 UTC on weekdays (`automergeSchedule`)
+- Renovate never automerges image bumps CI can't deploy (`matchFileNames` rule in `renovate.json`: `infra_ca`, `infra_networking`, `app_hermes`, `app_ignis`, `app_calibre`, `app_marimo`, `site_ovh/`, `all/` (Vector, the log shipper), Caddy's `Dockerfile.j2`); a group that pins an image and stays off the allowlist belongs in that rule. Automerges happen before 06:00 UTC on weekdays (`automergeSchedule`)
 - One deploy run at a time (workflow-level `concurrency` in `deploy.yml`), so a run never plans from a `deploy/<env>` tag the run before it is about to move
 - Only commits authored by `renovate[bot]` auto-deploy; tag `deploy/<env>` marks the last successful CI deploy (don't move it by hand)
 - Compose changes must not notify restart handlers — `docker_compose_v2 state: present` recreates only changed services. Restart handlers are for bind-mounted config files, scoped with `services:`
@@ -175,7 +175,7 @@ Grafana on the VPS checks both sites' Prometheus once a minute and mails alerts.
 ## Logs (VictoriaLogs)
 
 Every VM's journal and every container's output, at both sites and on the VPS, are in one VictoriaLogs on wil's monitoring VM: `http://10.2.20.30:9428` (LANs and tailnet, no login, 30 days kept; `/select/vmui` in a browser). See `docs/infrastructure/monitoring/index.md` (Logs).
-- Read it with curl (LogsQL): `curl -s http://10.2.20.30:9428/select/logsql/query -d limit=50 --data-urlencode 'query={site="wil",host="media",container_name="sonarr"} _time:1h | fields _time, _msg'`. `limit` returns the newest lines. Keep `_time` in `fields`, and always give `fields`: a journal line has 20 to 40 otherwise
+- Read it with curl (LogsQL): `curl -s http://10.2.20.30:9428/select/logsql/query -d limit=50 --data-urlencode 'query={site="wil",host="media-server",container_name="sonarr"} _time:1h | fields _time, _msg'`. `limit` returns the newest lines. Keep `_time` in `fields`, and always give `fields`: a journal line has 20 to 40 otherwise
 - Every line has `site` (wil, ldn, ovh) and `host` (the hostname; the VPS is `{site="ovh"}`). `networking`, `ca` and `monitoring` exist at both lab sites: always give the site. Container lines have `container_name`, `image`, `stream` and `source_type:docker_logs`; journal lines have `source_type:journald` and journald's fields (`_SYSTEMD_UNIT`, `SYSLOG_IDENTIFIER`, `PRIORITY`), e.g. `{site="ldn",host="networking"} _SYSTEMD_UNIT:="named.service" _time:1h`
 - Words after the `{...}` filter search the message. blackbox-exporter logs an ERROR for every name behind the login (they answer 401), so leave it out when looking for errors: `{site="wil",container_name!="blackbox-exporter"} error _time:15m`. What is sending: `_time:1h | stats by (site, host, source_type) count() lines`
 - The shipper is Vector, one container per host (`/opt/vector`), from `ansible/roles/vector`. The `common` role includes it, so every host whose playbook runs `common` has it and a new VM gets it with its first deploy. `task ansible:deploy-logging ENV=<site>` applies it to a whole site at once: run it after changing `vector_image` or the role

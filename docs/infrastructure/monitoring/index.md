@@ -136,7 +136,7 @@ Every host under `[site_<env>]` in the inventory is scraped on `:9100`. Where no
 | Host | node-exporter is |
 |------|------------------|
 | VMs cloned from the Packer template | Installed by the template (a binary in `/usr/local/bin`, unit `node-exporter`) |
-| wil's media VM | A container in the media stack's compose project |
+| wil's old media host (`10.2.0.5`) | A container left from the media stack's compose project there (`/opt/media-stack`), which no playbook deploys any more |
 | Proxmox hosts | Debian's package `prometheus-node-exporter`, installed by `task ansible:deploy-proxmox` (see [Proxmox Hosts](../proxmox.md)) |
 | Dashboard VPS | Ubuntu's package, installed by the dashboard playbook (`tasks/node-exporter.yml`) |
 
@@ -404,7 +404,7 @@ Queries are written in [LogsQL](https://docs.victoriametrics.com/victorialogs/lo
 
 ```bash
 curl -s http://10.2.20.30:9428/select/logsql/query -d limit=50 \
-  --data-urlencode 'query={site="wil",host="media",container_name="sonarr"} _time:1h | fields _time, _msg'
+  --data-urlencode 'query={site="wil",host="media-server",container_name="sonarr"} _time:1h | fields _time, _msg'
 ```
 
 `limit=50` returns the newest 50 lines. Keep `_time` in `fields`, and give `fields` every time: a journal line carries 20 to 40 fields otherwise.

@@ -103,7 +103,7 @@ vms = {
 | `nameserver` | string | required | DNS server |
 | `ssh_user` | string | required | SSH username |
 | `ssh_public_key` | string | required | Passed from environment variables; one key per line |
-| `bios` | string | `"seabios"` | `"ovmf"` for UEFI (required with `pci_mapping`) |
+| `bios` | string | `"seabios"` | `"ovmf"` for UEFI; needs a template with an EFI partition (ldn's `-efi` template) |
 | `machine` | string | `""` (Proxmox default) | `"q35"` for PCIe passthrough |
 | `pci_mapping` | string | `""` | Proxmox PCI resource mapping ID (e.g. `b50-vf1`); see [Proxmox Hosts](../infrastructure/proxmox.md) |
 
@@ -114,6 +114,9 @@ vms = {
 | `networking` | networking | 1000 | 10.2.20.53 | 2 | 4GB | 50G | infrastructure |
 | `ca_server` | ca | 1003 | 10.2.20.9 | 1 | 4GB | 20G | infrastructure |
 | `monitoring_server` | monitoring | 1107 | 10.2.20.30 | 1 | 8GB | 50G | infrastructure |
+| `media_server` | media-server | 1005 | 10.2.20.5 | 4 | 24GB | 512G | application |
+
+`media_server` has `machine = "q35"` and `pci_mapping = "b50-vf1"` (a VF of the Arc Pro B50) and stays on SeaBIOS, because wil's template has no EFI partition.
 
 ## Implementation Details
 

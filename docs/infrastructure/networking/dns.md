@@ -165,7 +165,7 @@ sequenceDiagram
     participant LDNS as LDN BIND9<br/>10.3.20.53
     participant TS as Tailscale VPN<br/>100.64.x.x
     participant Caddy as WIL Caddy<br/>10.2.20.53
-    participant Plex as Plex Server<br/>10.2.0.5
+    participant Plex as Plex Server<br/>10.2.20.5
 
     Client->>LDNS: Query: plex.5am.video
     note over LDNS: Secondary zone for 5am.video<br/>(replicated from WIL via AXFR)
@@ -175,7 +175,7 @@ sequenceDiagram
     note over TS: UDM Pro static route<br/>10.2.0.0/16 → Tailscale subnet router
     TS->>Caddy: Route via WireGuard tunnel
     note over Caddy: TLS termination<br/>Match @plex host matcher
-    Caddy->>Plex: Reverse proxy to 10.2.0.5:32400
+    Caddy->>Plex: Reverse proxy to 10.2.20.5:32400
     Plex-->>Caddy: Response
     Caddy-->>TS: Encrypted response
     TS-->>Client: Response

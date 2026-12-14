@@ -7,6 +7,9 @@ dependencies = [
     "torchvision==0.14.1",
     "super-gradients==3.7.1",
     "setuptools<78",
+    # The export needs it. super-gradients installs 0.3.27 itself from
+    # pypi.ngc.nvidia.com, a host that no longer exists.
+    "onnx-graphsurgeon==0.5.2",
 ]
 
 [tool.uv]

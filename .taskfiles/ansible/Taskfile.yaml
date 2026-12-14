@@ -73,7 +73,7 @@ tasks:
         vars: { PLAYBOOK_PATH: infrastructure/netboot/deploy.yml }
 
   deploy-proxmox:
-    desc: Configure Proxmox hosts (node-exporter; pve-ldn's SR-IOV GPU VFs at boot)
+    desc: Configure Proxmox hosts (node-exporter; the B50's SR-IOV GPU VFs at boot)
     cmds:
       - task: _deploy
         vars: { PLAYBOOK_PATH: infrastructure/proxmox/deploy.yml }
@@ -121,6 +121,12 @@ tasks:
     cmds:
       - task: _deploy
         vars: { PLAYBOOK_PATH: apps/calibre/deploy.yml }
+
+  deploy-marimo:
+    desc: Deploy marimo on the Mac mini (ENV=wil)
+    cmds:
+      - task: _deploy
+        vars: { PLAYBOOK_PATH: apps/marimo/deploy.yml }
 
   deploy-kasm:
     desc: Deploy Kasm and build its workspace images (ENV=ldn)

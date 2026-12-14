@@ -1,0 +1,6 @@
+---
+# --- SR-IOV GPU virtual functions ---
+# VFs of the Intel Arc Pro B50, created at boot by sriov-b50.service before
+# pve-guests starts the VMs that map them (hostpciN: mapping=b50-vfN).
+# Ceiling is sriov_totalvfs: 12 on this card.
+b50_num_vfs: 3

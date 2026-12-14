@@ -21,67 +21,67 @@
     - Plex:
         icon: plex.png
         href: https://plex.5am.video/
-        siteMonitor: http://10.2.0.5:32400/identity
+        siteMonitor: http://10.2.20.5:32400/identity
 
     - Sonarr:
         icon: sonarr.png
         href: https://sonarr.5am.video/
-        siteMonitor: http://10.2.0.5:8989
+        siteMonitor: http://10.2.20.5:8989
 
     - Radarr:
         icon: radarr.png
         href: https://radarr.5am.video/
-        siteMonitor: http://10.2.0.5:7878
+        siteMonitor: http://10.2.20.5:7878
 
     - Bazarr:
         icon: bazarr.png
         href: https://bazarr.5am.video/
-        siteMonitor: http://10.2.0.5:6767
+        siteMonitor: http://10.2.20.5:6767
 
     - Prowlarr:
         icon: prowlarr.png
         href: https://prowlarr.5am.video/
-        siteMonitor: http://10.2.0.5:9696
+        siteMonitor: http://10.2.20.5:9696
 
     - SABnzbd:
         icon: sabnzbd.png
         href: https://sabnzbd.5am.video/
-        siteMonitor: http://10.2.0.5:8080
+        siteMonitor: http://10.2.20.5:8080
 
     - Tdarr:
         icon: tdarr.png
         href: https://tdarr.5am.video/
-        siteMonitor: http://10.2.0.5:8265
+        siteMonitor: http://10.2.20.5:8265
 
     - Frigate:
         icon: frigate.png
         href: https://frigate.5am.video/
-        siteMonitor: http://10.2.0.5:5000
+        siteMonitor: http://10.2.20.5:5000
 
     - Tunarr:
         icon: tunarr.png
         href: https://tunarr.5am.video/
-        siteMonitor: http://10.2.0.5:8000
+        siteMonitor: http://10.2.20.5:8000
 
     - Wizarr:
         icon: wizarr.png
         href: https://wizarr.5am.video/
-        siteMonitor: http://10.2.0.5:5690
+        siteMonitor: http://10.2.20.5:5690
 
     - Pulsarr:
         icon: pulsarr.png
         href: https://pulsarr.5am.video/
-        siteMonitor: http://10.2.0.5:3003/
+        siteMonitor: http://10.2.20.5:3003/
 
     - Cleanuparr:
         icon: cleanuparr.png
         href: https://cleanuparr.5am.video/
-        siteMonitor: http://10.2.0.5:11011
+        siteMonitor: http://10.2.20.5:11011
 
     - Houndarr:
         icon: houndarr.png
         href: https://houndarr.5am.video/
-        siteMonitor: http://10.2.0.5:8877/api/health
+        siteMonitor: http://10.2.20.5:8877/api/health
 
 - Apps:
     - Kasm:
@@ -228,40 +228,40 @@
         icon: sonarr.png
         description: TV series
         href: https://sonarr.5am.video
-        siteMonitor: http://10.2.0.5:8989
+        siteMonitor: http://10.2.20.5:8989
         widget:
           type: sonarr
-          url: http://10.2.0.5:8989
+          url: http://10.2.20.5:8989
           key: {% raw %}{{HOMEPAGE_VAR_SONARR_KEY}}{% endraw %}
 
     - Radarr:
         icon: radarr.png
         description: Movies
         href: https://radarr.5am.video
-        siteMonitor: http://10.2.0.5:7878
+        siteMonitor: http://10.2.20.5:7878
         widget:
           type: radarr
-          url: http://10.2.0.5:7878
+          url: http://10.2.20.5:7878
           key: {% raw %}{{HOMEPAGE_VAR_RADARR_KEY}}{% endraw %}
 
     - Bazarr:
         icon: bazarr.png
         description: Subtitles
         href: https://bazarr.5am.video
-        siteMonitor: http://10.2.0.5:6767
+        siteMonitor: http://10.2.20.5:6767
         widget:
           type: bazarr
-          url: http://10.2.0.5:6767
+          url: http://10.2.20.5:6767
           key: {% raw %}{{HOMEPAGE_VAR_BAZARR_KEY}}{% endraw %}
 
     - Prowlarr:
         icon: prowlarr.png
         description: Indexers
         href: https://prowlarr.5am.video
-        siteMonitor: http://10.2.0.5:9696
+        siteMonitor: http://10.2.20.5:9696
         widget:
           type: prowlarr
-          url: http://10.2.0.5:9696
+          url: http://10.2.20.5:9696
           key: {% raw %}{{HOMEPAGE_VAR_PROWLARR_KEY}}{% endraw %}
           # Tints the tile (custom.css): good lime, warn orange, danger pink
           highlight:
@@ -274,13 +274,13 @@
         icon: pulsarr.png
         description: Plex watchlist sync
         href: https://pulsarr.5am.video
-        siteMonitor: http://10.2.0.5:3003/
+        siteMonitor: http://10.2.20.5:3003/
 
     - Cleanuparr:
         icon: cleanuparr.png
         description: Download cleanup
         href: https://cleanuparr.5am.video
-        siteMonitor: http://10.2.0.5:11011
+        siteMonitor: http://10.2.20.5:11011
 
     # Houndarr's read-only widget endpoint; its API key (Settings > Admin >
     # API key) opens nothing else
@@ -288,10 +288,10 @@
         icon: houndarr.png
         description: Missing and upgrade searches
         href: https://houndarr.5am.video
-        siteMonitor: http://10.2.0.5:8877/api/health
+        siteMonitor: http://10.2.20.5:8877/api/health
         widget:
           type: customapi
-          url: http://10.2.0.5:8877/api/v1/widget
+          url: http://10.2.20.5:8877/api/v1/widget
           refreshInterval: 30000
           mappings:
             - field: totals.eligible
@@ -314,15 +314,15 @@
         icon: sabnzbd.png
         description: Usenet downloader
         href: https://sabnzbd.5am.video
-        siteMonitor: http://10.2.0.5:8080
+        siteMonitor: http://10.2.20.5:8080
         widgets:
           - type: sabnzbd
-            url: http://10.2.0.5:8080
+            url: http://10.2.20.5:8080
             key: {% raw %}{{HOMEPAGE_VAR_SABNZBD_KEY}}{% endraw %}
 
           # Download totals from SABnzbd's statistics
           - type: customapi
-            url: http://10.2.0.5:8080/api?mode=server_stats&apikey={% raw %}{{HOMEPAGE_VAR_SABNZBD_KEY}}{% endraw %}&output=json
+            url: http://10.2.20.5:8080/api?mode=server_stats&apikey={% raw %}{{HOMEPAGE_VAR_SABNZBD_KEY}}{% endraw %}&output=json
             refreshInterval: 60000  # once a minute; the 10 s default errors when SABnzbd closes the idle connection
             mappings:
               - field: day
@@ -343,10 +343,10 @@
         icon: tdarr.png
         description: Transcoding
         href: https://tdarr.5am.video
-        siteMonitor: http://10.2.0.5:8265
+        siteMonitor: http://10.2.20.5:8265
         widget:
           type: tdarr
-          url: http://10.2.0.5:8265
+          url: http://10.2.20.5:8265
           highlight:
             errored:
               numeric:
@@ -357,32 +357,32 @@
         icon: plex.png
         description: Media server
         href: https://plex.5am.video
-        siteMonitor: http://10.2.0.5:32400/identity
+        siteMonitor: http://10.2.20.5:32400/identity
         widget:
           type: plex
-          url: http://10.2.0.5:32400
+          url: http://10.2.20.5:32400
           key: {% raw %}{{HOMEPAGE_VAR_PLEX_KEY}}{% endraw %}
 
     - Frigate:
         icon: frigate.png
         description: Cameras and NVR
         href: https://frigate.5am.video
-        siteMonitor: http://10.2.0.5:5000
+        siteMonitor: http://10.2.20.5:5000
         widget:
           type: frigate
-          url: http://10.2.0.5:5000
+          url: http://10.2.20.5:5000
 
     - Tunarr:
         icon: tunarr.png
         description: Live TV channels
         href: https://tunarr.5am.video
-        siteMonitor: http://10.2.0.5:8000
+        siteMonitor: http://10.2.20.5:8000
 
     - Wizarr:
         icon: wizarr.png
         description: Plex invitations
         href: https://wizarr.5am.video
-        siteMonitor: http://10.2.0.5:5690
+        siteMonitor: http://10.2.20.5:5690
 
 - Infrastructure (wil):
     - Proxmox:
@@ -439,7 +439,7 @@
                 - {level: good, when: eq, value: 0}
                 - {level: warn, when: gt, value: 0}
 
-{% for target, role in [('10.2.20.30:9100', 'Monitoring VM'), ('10.2.0.5:9100', 'Media VM'), ('10.2.20.53:9100', 'Networking VM')] %}
+{% for target, role in [('10.2.20.30:9100', 'Monitoring VM'), ('10.2.20.5:9100', 'Media VM'), ('10.2.20.53:9100', 'Networking VM')] %}
     - {{ target.split(':')[0] }}:
         icon: prometheus.png
         description: {{ role }}

@@ -144,7 +144,7 @@ Both rules forward to the networking VM (`.53`) where Caddy listens. Caddy handl
 graph LR
     Internet[Internet Client] -->|"plex.5am.video:443"| UDM["UDM Pro\n(port forward)"]
     UDM -->|443| Caddy["Caddy\n10.2.20.53"]
-    Caddy -->|"reverse proxy"| Plex["Plex\n10.2.0.5:32400"]
+    Caddy -->|"reverse proxy"| Plex["Plex\n10.2.20.5:32400"]
 ```
 
 1. External client resolves `plex.5am.video` via Cloudflare DNS → public IP

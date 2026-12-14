@@ -74,6 +74,10 @@
 - import_playbook: apps/calibre/deploy.yml
   tags: ['calibre', 'applications']
 
+# 13. marimo (the Mac mini, wil)
+- import_playbook: apps/marimo/deploy.yml
+  tags: ['marimo', 'applications']
+
 # --- Apps (data-driven) ---
 
 - import_playbook: deploy-app.yml

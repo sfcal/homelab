@@ -6,3 +6,9 @@ ext_services:
   - name: uptime
     backend_host: "{{ groups['infra_dashboard'] | first }}"
     proxied: false
+  # TEMPORARY (2026-12-03): Plex through the VPS for London viewers, while
+  # wil's own route to London loses packets. Remove together with its block in
+  # dashboard/files/Caddyfile and its Cloudflare record.
+  - name: plex
+    backend_host: "{{ groups['infra_dashboard'] | first }}"
+    proxied: false
