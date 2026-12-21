@@ -2,19 +2,21 @@
 # Managed by Ansible -- CM5 eMMC flasher. Runs unattended in the netbooted
 # Alpine environment (OpenRC local service, via the apkovl overlay).
 #
-# DESTRUCTIVE: writes {{ cm5_ubuntu_image_url | basename }} over /dev/mmcblk0 and
+# DESTRUCTIVE: writes {{ cm5_ubuntu_image_url | basename }} over {{ cm5_host.disk | default('/dev/mmcblk0') }} and
 # injects this node's cloud-init seed. A CM5 only lands here when its eMMC is
 # not bootable (or was deliberately made so) -- BOOT_ORDER tries eMMC first.
 #
 # Partial-flash safety: the old MBR is zeroed first and the new MBR is written
 # LAST, so an interrupted flash always leaves the eMMC non-bootable and the
-# boot loop re-enters this flasher (safe self-retry). Only /dev/mmcblk0 is
-# touched -- never mmcblk0boot0/boot1/rpmb (hardware boot partitions).
+# boot loop re-enters this flasher (safe self-retry). Only that one disk is
+# touched -- on eMMC never mmcblk0boot0/boot1/rpmb (hardware boot partitions).
 set -e -o pipefail
 
 BASE="http://{{ netboot_server_ip }}:{{ netbootxyz_http_port }}/cm5"
 IMAGE="$BASE/images/{{ cm5_ubuntu_image_url | basename }}"
-DISK=/dev/mmcblk0
+# The eMMC, unless the host's entry names another disk (disk: /dev/nvme0n1 on
+# wil's CM4s). Partitions must be named <disk>p1, as both of those are.
+DISK={{ cm5_host.disk | default('/dev/mmcblk0') }}
 
 log() { echo "cm5-flash: $*" | tee /dev/console 2>/dev/null || echo "cm5-flash: $*"; }
 
@@ -34,7 +36,7 @@ for tool in xzcat wget dd blockdev; do
     command -v "$tool" > /dev/null || fail "required tool missing: $tool"
 done
 
-[ -b "$DISK" ] || fail "no eMMC block device at $DISK"
+[ -b "$DISK" ] || fail "no block device at $DISK"
 
 # Per-host kill-switch: an Ansible-placed 'disabled' file opts this serial out
 # without removing the payload (absent by default -- always armed).
@@ -78,5 +80,5 @@ done
 umount /mnt/system-boot
 sync
 
-log "flash complete -- rebooting into eMMC"
+log "flash complete -- rebooting into $DISK"
 reboot -f

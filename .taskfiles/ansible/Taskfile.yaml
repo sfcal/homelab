@@ -123,7 +123,7 @@ tasks:
         vars: { PLAYBOOK_PATH: apps/calibre/deploy.yml }
 
   deploy-marimo:
-    desc: Deploy marimo on the Mac mini (ENV=wil)
+    desc: Deploy marimo on the ML host, with its NVIDIA driver (ENV=wil)
     cmds:
       - task: _deploy
         vars: { PLAYBOOK_PATH: apps/marimo/deploy.yml }

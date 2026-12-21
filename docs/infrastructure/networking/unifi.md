@@ -177,6 +177,10 @@ PXE clients on VLAN 30 must reach the netboot VM on VLAN 20: **UDP 69** (TFTP) a
 
 Raspberry Pi CM5 clients on the same VLAN ignore the boot filename option (`netboot.xyz.efi` is x86-only and harmless to them) and pin the TFTP server via `TFTP_IP` in their EEPROM instead of relying on this DHCP option — no UniFi changes are needed for them. See [Provision a CM5](../../guides/provision-cm5.md).
 
+### wil
+
+wil has its own netboot VM (`10.2.20.60`) for the six cluster modules (`node01` to `node06`, `10.2.60.11` to `10.2.60.16`), because TFTP does not cross the site link (ldn's subnet router rewrites the source address and the TFTP reply comes from a new port). The modules pin it with `TFTP_IP` in their EEPROM, so no Network Boot option is set on wil's networks. Their network needs DHCP (the bootloader and the flasher each ask for a lease) and they must reach the VM on **UDP 69** and **TCP 8080**.
+
 ## Inter-VLAN Routing
 
 The UDM Pro routes traffic between VLANs by default. Key inter-VLAN traffic patterns:

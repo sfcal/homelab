@@ -7,3 +7,10 @@ kernel=vmlinuz-rpi
 initramfs initramfs-rpi
 arm_64bit=1
 enable_uart=1
+
+# A CM5's PCIe is off in its device tree. The firmware turns it on for an OS it
+# booted from NVMe, which a netbooted flasher is not, so ask for it: wil's CM5
+# is flashed to /dev/nvme0n1 (not tried without this line). [pi5] covers the
+# CM5; a CM4's PCIe is always on.
+[pi5]
+dtparam=pciex1

@@ -28,7 +28,7 @@ task --list-all
 | `task ansible:deploy-hermes ENV=wil` | Hermes Agent on the Mac mini: the Hermes and web UI containers, Claude Code and the Claude subscription plugin |
 | `task ansible:deploy-ignis ENV=wil` | Ignis (Obsidian in the browser) on the Mac mini |
 | `task ansible:deploy-calibre ENV=wil` | Calibre-Web Automated (the e-book library) on the Mac mini |
-| `task ansible:deploy-marimo ENV=wil` | marimo (the ml-research notebooks) on the Mac mini |
+| `task ansible:deploy-marimo ENV=wil` | marimo (the ml-research notebooks) on wil's ML host, with its NVIDIA driver |
 | `task ansible:deploy-app ENV=wil APP=<name>` | Deploy a single data-driven app |
 | `task ansible:deploy-ci-access ENV=wil` | Create the CI deploy user on hosts the deploy workflow targets |
 | `task ansible:ping ENV=wil` | Test connectivity to all hosts of the site |

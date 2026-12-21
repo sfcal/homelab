@@ -35,6 +35,12 @@
 # d04180): the firmware patches the device tree with it, and without the patch
 # the kernel pokes C1 pinctrl register addresses on D0 and panics with an
 # asynchronous SError. overlay_map.dtb is the firmware's overlay index.
+# bcm2712-rpi-5-b.dtb is only looked for, not used: a CM5 on the 2024-09-23
+# bootloader (wil's) refuses a directory without the Pi 5's own device tree in
+# it (its OS check), and loads the CM5 one once it has found that file.
+# A CM4 has no firmware in its EEPROM: it fetches start4.elf and fixup4.dat
+# from this directory first, then its own device tree (bcm2711). A CM5 never
+# asks for those three, and a CM4 never asks for the bcm2712 files.
 - name: "{{ cm5_host.hostname }}: copy Alpine kernel, initramfs, device tree and overlays."
   ansible.builtin.copy:
     src: "{{ netboot_assets_path }}/cm5/alpine/{{ item.src }}"
@@ -47,8 +53,12 @@
     - { src: boot/vmlinuz-rpi, dest: vmlinuz-rpi }
     - { src: boot/initramfs-rpi, dest: initramfs-rpi }
     - { src: bcm2712-rpi-cm5-cm5io.dtb, dest: bcm2712-rpi-cm5-cm5io.dtb }
+    - { src: bcm2712-rpi-5-b.dtb, dest: bcm2712-rpi-5-b.dtb }
     - { src: overlays/overlay_map.dtb, dest: overlays/overlay_map.dtb }
     - { src: overlays/bcm2712d0.dtbo, dest: overlays/bcm2712d0.dtbo }
+    - { src: start4.elf, dest: start4.elf }
+    - { src: fixup4.dat, dest: fixup4.dat }
+    - { src: bcm2711-rpi-cm4.dtb, dest: bcm2711-rpi-cm4.dtb }
 
 # --- HTTP seed directory (fetched by the flasher and by cloud-init injection) ---
 

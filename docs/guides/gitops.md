@@ -43,7 +43,7 @@ graph LR
 | `site_<env>/infra_monitoring/` | `infrastructure/monitoring/deploy.yml` |
 | `site_<env>/infra_netboot/` | `infrastructure/netboot/deploy.yml` |
 
-Never auto-deployed: `infra_ca`, `infra_networking`, `infra_ntp`, `infra_proxmox`, `all/`, `site_<env>/proxy/`, and other files directly in `site_<env>/`. CI has no SSH access to those hosts at all. `app_hermes`, `app_ignis`, `app_calibre` and `app_marimo` (the Mac mini) aren't on the allowlist either, so Renovate never merges their image bumps itself: deploy them by hand (see [Hermes Agent](../infrastructure/hermes.md)). To change the allowlist, edit `PLAYBOOK_FOR` in `deploy-plan.sh` **and** the host pattern in `playbooks/ci-access.yml` (`task ci:known-hosts` reads its hosts from that playbook). A group that pins an image and stays off the allowlist also belongs in the no-automerge rule in `renovate.json`.
+Never auto-deployed: `infra_ca`, `infra_networking`, `infra_ntp`, `infra_proxmox`, `all/`, `site_<env>/proxy/`, and other files directly in `site_<env>/`. CI has no SSH access to those hosts at all. `app_hermes`, `app_ignis` and `app_calibre` (the Mac mini) and `app_marimo` (wil's ML host) aren't on the allowlist either, so Renovate never merges their image bumps itself: deploy them by hand (see [Hermes Agent](../infrastructure/hermes.md)). To change the allowlist, edit `PLAYBOOK_FOR` in `deploy-plan.sh` **and** the host pattern in `playbooks/ci-access.yml` (`task ci:known-hosts` reads its hosts from that playbook). A group that pins an image and stays off the allowlist also belongs in the no-automerge rule in `renovate.json`.
 
 ## Security model
 
@@ -71,6 +71,7 @@ Grants are additive and `"src": ["*"]` matches tagged devices, so the default al
   // CI deploy targets (keep in sync with ansible/playbooks/ci-access.yml)
   "wil-media":      "10.2.20.5",  // media stack + frigate
   "wil-monitoring": "10.2.20.30",
+  "wil-netboot":    "10.2.20.60",
   "ldn-monitoring": "10.3.20.30",
   "ldn-work":       "10.3.20.50",
   "ldn-gaming":     "10.3.20.55",
@@ -93,7 +94,7 @@ Grants are additive and `"src": ["*"]` matches tagged devices, so the default al
   {
     "src": ["tag:ci"],
     "dst": [
-      "wil-media", "wil-monitoring",
+      "wil-media", "wil-monitoring", "wil-netboot",
       "ldn-monitoring", "ldn-work", "ldn-gaming", "ldn-netboot", "ldn-kosync",
     ],
     "ip": ["tcp:22"],

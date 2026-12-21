@@ -53,6 +53,24 @@ vms = {
     ssh_user       = "sfcal"
   }
 
+  netboot_server = {
+    name           = "netboot"
+    description    = "Netboot (netboot.xyz PXE re-imaging)"
+    proxmox_node   = "proxmox"
+    vmid           = 1006
+    template_name  = "ubuntu-server-wil-base"
+    ip_address     = "10.2.20.60"
+    gateway        = "10.2.20.1"
+    nameserver     = "10.2.20.53"
+    cores          = 1
+    memory         = 2048
+    disk_size      = "32G"
+    storage_pool   = "local-lvm"
+    network_bridge = "vmbr0"
+    tags           = "infrastructure"
+    ssh_user       = "sfcal"
+  }
+
   media_server = {
     name           = "media-server"
     description    = "Media Server"

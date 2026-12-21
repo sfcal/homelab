@@ -136,7 +136,7 @@ Every host under `[site_<env>]` in the inventory is scraped on `:9100`. Where no
 | Host | node-exporter is |
 |------|------------------|
 | VMs cloned from the Packer template | Installed by the template (a binary in `/usr/local/bin`, unit `node-exporter`) |
-| wil's old media host (`10.2.0.5`) | A container left from the media stack's compose project there (`/opt/media-stack`), which no playbook deploys any more |
+| wil's ML host (`10.2.0.5`, the old media host) | A container left from the media stack's compose project there (`/opt/media-stack`), which no playbook deploys any more |
 | Proxmox hosts | Debian's package `prometheus-node-exporter`, installed by `task ansible:deploy-proxmox` (see [Proxmox Hosts](../proxmox.md)) |
 | Dashboard VPS | Ubuntu's package, installed by the dashboard playbook (`tasks/node-exporter.yml`) |
 

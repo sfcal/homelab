@@ -1,0 +1,87 @@
+---
+# --- netboot.xyz service ---
+# wil's copy of the service ldn runs; site_ldn/infra_netboot/vars.yml has the
+# full note on each value. It is here for the Compute Module 4s: TFTP does not
+# cross the site link, so they cannot boot from ldn's netboot VM.
+
+# renovate: datasource=docker
+netbootxyz_image: "lscr.io/linuxserver/netbootxyz:0.7.6-ls222"
+
+# netboot.xyz menu/bootloader release; the image tag does not pin it.
+netbootxyz_menu_version: "3.0.2"
+
+netboot_server_ip: 10.2.20.60
+netbootxyz_web_port: 3000 # web config UI
+netbootxyz_http_port: 8080 # host port for asset server (container port 80)
+
+# --- Ubuntu ISO of the x86 installer ---
+# The playbook stages it at every site. Nothing at wil boots it yet.
+netboot_ubuntu_iso_url: "https://releases.ubuntu.com/26.04/ubuntu-26.04-live-server-amd64.iso"
+netboot_ubuntu_iso_sha256: "dec49008a71f6098d0bcfc822021f4d042d5f2db279e4d75bdd981304f1ca5d9"
+
+# --- Raspberry Pi provisioning (the flow ldn's CM5s use) ---
+# The Pi's bootloader TFTP-fetches an Alpine flasher from the directory named
+# after the last 8 hex digits of its serial; the flasher writes the Ubuntu
+# image to the host's disk and adds the host's cloud-init seed. See
+# docs/guides/provision-cm5.md.
+cm5_alpine_url: "https://dl-cdn.alpinelinux.org/alpine/v3.22/releases/aarch64/alpine-rpi-3.22.5-aarch64.tar.gz"
+cm5_alpine_sha256: "5d50ad035f028b254d29f21e890902f3d850da18a99d9157eddfb075b812239d"
+
+cm5_ubuntu_image_url: "https://cdimage.ubuntu.com/releases/26.04/release/ubuntu-26.04-preinstalled-server-arm64+raspi.img.xz"
+cm5_ubuntu_image_sha256: "10604098a0c4eeb7359e58e12b01badbce8c74b0d53b414e633ba0b047b512cd"
+
+# --- Netboot clients ---
+
+# The six cluster modules, keyed by FULL 16-hex serial
+# (cat /proc/device-tree/serial-number) and numbered by switch port (port 1 =
+# node01). Add one = add an entry here and redeploy
+# (task ansible:deploy-netboot ENV=wil). They boot from NVMe, so each entry
+# names it as the disk to flash (the default is the eMMC, /dev/mmcblk0). Each
+# one also needs TFTP_IP=10.2.20.60 in its EEPROM once; their BOOT_ORDER already
+# ends with network.
+cm5_hosts:
+  "10000000c0042416":
+    hostname: node01
+    ip: 10.2.60.11
+    gateway: 10.2.60.1
+    nameserver: 10.2.20.53
+    disk: /dev/nvme0n1
+  "10000000f0d8133a":
+    hostname: node02
+    ip: 10.2.60.12
+    gateway: 10.2.60.1
+    nameserver: 10.2.20.53
+    disk: /dev/nvme0n1
+  "10000000cfa847fa":
+    hostname: node03
+    ip: 10.2.60.13
+    gateway: 10.2.60.1
+    nameserver: 10.2.20.53
+    disk: /dev/nvme0n1
+  "100000003d946846":
+    hostname: node04
+    ip: 10.2.60.14
+    gateway: 10.2.60.1
+    nameserver: 10.2.20.53
+    disk: /dev/nvme0n1
+  # node05 and node06 are CM5s: they have an eMMC too, left blank
+  "31c47f23ae16fb73":
+    hostname: node05
+    ip: 10.2.60.15
+    gateway: 10.2.60.1
+    nameserver: 10.2.20.53
+    disk: /dev/nvme0n1
+  "6d971a6da26b8f6f":
+    hostname: node06
+    ip: 10.2.60.16
+    gateway: 10.2.60.1
+    nameserver: 10.2.20.53
+    disk: /dev/nvme0n1
+
+# No time servers at wil.
+timeserver_hosts: {}
+
+# Same public keys as the terraform ssh_public_key heredoc
+netboot_authorized_keys:
+  - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFrFbd2spFyWieD/6xEwGclwepRY0wdpJQA6gTTwxrwz git@samuelcalvert.com"
+  - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHgGptQiv3h76DhHEYX1ioChVU42orKVQNpwpt7Z4D8q scalvert@haivision.com"

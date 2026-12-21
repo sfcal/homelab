@@ -1,0 +1,37 @@
+---
+- name: Create the folder for compose.yaml.
+  ansible.builtin.file:
+    path: /opt/marimo
+    state: directory
+    mode: "0755"
+
+# UID 1000 is the image's user (marimo) and sfcal on this host.
+- name: Create the folder for marimo's downloads.
+  ansible.builtin.file:
+    path: /var/lib/marimo/cache
+    state: directory
+    owner: "1000"
+    group: "1000"
+    mode: "0755"
+
+- name: Write compose.yaml.
+  ansible.builtin.template:
+    src: templates/compose.yaml.j2
+    dest: /opt/marimo/compose.yaml
+    # It holds marimo's password.
+    mode: "0600"
+
+# The image has one tag, latest, so this is how a rebuilt image gets here.
+# The docker command, not Ansible's image module: that one needs Python's
+# docker library, which this host doesn't have.
+- name: Pull marimo's image.
+  ansible.builtin.command: docker pull {{ marimo_image }}
+  register: marimo_pull
+  changed_when: "'Downloaded newer image' in marimo_pull.stdout"
+
+# `compose up` recreates the container only when its definition or image
+# changed. That stops every running notebook.
+- name: Start marimo.
+  community.docker.docker_compose_v2:
+    project_src: /opt/marimo
+    state: present

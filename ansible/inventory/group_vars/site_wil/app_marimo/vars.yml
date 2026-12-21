@@ -1,10 +1,12 @@
 ---
-# marimo (the notebook server of github.com/sfcal/ml-research) runs on the Mac
-# mini in a container (OrbStack), with its own playbook: playbooks/apps/marimo.
-# The image is that repo's Dockerfile and has one tag: every deploy pulls it
+# marimo (the notebook server of github.com/sfcal/ml-research) runs on wil's ML
+# host (10.2.0.5) in a container with the NVIDIA GPU, with its own playbook:
+# playbooks/apps/marimo. The notebooks are the repo's folder in the Mac mini's
+# iCloud Drive, mounted over SSHFS. The image is that repo's Dockerfile,
+# published by its GitHub workflow, and has one tag: every deploy pulls it
 # again.
 # renovate: datasource=docker
 marimo_image: "ghcr.io/sfcal/ml-research-marimo:latest"
-# The port on the Mac. The proxy entry in site_wil/proxy/wil.5am.cloud.yml
+# The port on the host. The proxy entry in site_wil/proxy/wil.5am.cloud.yml
 # repeats it: change both.
 marimo_port: 2718

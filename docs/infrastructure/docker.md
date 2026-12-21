@@ -70,9 +70,18 @@ ssh smithers@10.2.0.10 "~/.orbstack/bin/docker exec -e CALIBRE_DBPATH=/config -w
 
 ## marimo
 
-[marimo](https://marimo.io) serves the notebooks of [sfcal/ml-research](https://github.com/sfcal/ml-research) at `https://marimo.wil.5am.cloud`, behind the Kanidm login. It is a container on the Mac mini in wil, in OrbStack next to [Hermes](hermes.md), with its own playbook. Deploy with `task ansible:deploy-marimo ENV=wil`.
+[marimo](https://marimo.io) serves the notebooks of [sfcal/ml-research](https://github.com/sfcal/ml-research) at `https://marimo.wil.5am.cloud`, behind the Kanidm login. It is a container on wil's ML host (`10.2.0.5`: bare metal with an NVIDIA RTX A2000, 6 GB; the media host until 2026-12-14), with its own playbook. Deploy with `task ansible:deploy-marimo ENV=wil`.
 
-- **Notebooks:** the container's `/workspace` is the folder `Documents/Projects/ML Research` of the Mac's iCloud Drive, mounted writable. A notebook edited in the browser is that file, and it syncs to iCloud and from there to your own Mac. So do `pyproject.toml` and `uv.lock` when marimo's "install missing package" prompt adds a package.
+- **GPU:** the playbook installs Ubuntu's NVIDIA driver (branch 595, prebuilt kernel modules; a first install reboots the host) and the NVIDIA Container Toolkit, and the compose file gives the container the card with `gpus: all`. To check:
+
+    ```bash
+    ssh sfcal@10.2.0.5 "sudo docker exec marimo python -c 'import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))'"
+    ```
+
+- **Notebooks:** the container's `/workspace` is the folder `Documents/Projects/ML Research` of the Mac mini's iCloud Drive, which the host mounts over SSHFS at `/mnt/ml_research`. A notebook edited in the browser is that file on the Mac mini, and it syncs to iCloud and from there to your own Mac. So do `pyproject.toml` and `uv.lock` when marimo's "install missing package" prompt adds a package.
+- **The mount:** the host has its own SSH key (`/root/.ssh/marimo_icloud`), which the Mac mini accepts for SFTP only and only from `10.2.0.5` (the options are on its line in `smithers`'s `authorized_keys`). macOS can't hold SFTP to one folder without root, so the key reaches every file of `smithers`; the mount shows only the one folder. systemd mounts it at first use (`x-systemd.automount` in `/etc/fstab`).
+- **Mac mini off:** while marimo runs, the folder hangs or gives errors until the Mac mini is back, then works again. If the Mac mini can't be reached when the host or Docker starts, marimo doesn't start, instead of starting on an empty folder, and Docker doesn't try again by itself: `ssh sfcal@10.2.0.5 sudo docker start marimo` once the Mac mini answers. The same happens when the Mac is signed out of iCloud (the folder is gone).
+- **Files still in iCloud:** a file the Mac mini hasn't downloaded yet takes about a second the first time it is read. marimo reads every `.py` file to list the notebooks and gives up after a few seconds (`Timeout during file scan` in its log), so after many new files arrive at once the list is incomplete until the Mac mini has downloaded them.
 - **Password:** marimo asks for its own password after the Kanidm login. It is `marimo_token_password` in wil's secrets:
 
     ```bash
@@ -80,12 +89,10 @@ ssh smithers@10.2.0.10 "~/.orbstack/bin/docker exec -e CALIBRE_DBPATH=/config -w
     ```
 
 - **The address:** a notebook connects only from `https://marimo.wil.5am.cloud`. marimo closes the connection from any other address in the browser, and the page says "kernel not found". The compose file names the address in `--allow-origins`: a new name goes there too.
-- **The port:** 2718 on the Mac answers on the wil network and the tailnet without Caddy, at `http://10.2.0.10:2718`, with the same password. The login and the file list work there, a notebook doesn't (see above). A script that knows the password can still run code through it, so the password stays even with Kanidm in front.
+- **The port:** 2718 on the host answers on the wil network without Caddy, at `http://10.2.0.5:2718`, with the same password. The login and the file list work there, a notebook doesn't (see above). A script that knows the password can still run code through it, so the password stays even with Kanidm in front.
 - **Logs:** marimo prints its address with the password in it at each start, so `docker logs marimo` shows it.
-- **The image:** `ghcr.io/sfcal/ml-research-marimo:latest` holds only the Python environment (that repo's `uv.lock`, torch for the CPU). After changing dependencies, build and push it from the ml-research repo, then deploy: every deploy pulls the image again, and a newer one recreates the container, which stops every running notebook. A package added from the browser lasts until then.
-- **Memory:** OrbStack gives all its containers 8 GB together.
-- **Downloads:** Hugging Face and torch-hub files go to the Docker volume `marimo_cache`, which outlives the container.
-- **iCloud:** what holds for Hermes's mount holds here too (see [Files on the Mac](hermes.md#files-on-the-mac)): a file still in iCloud takes about a second the first time it is read, and signed out of iCloud the container doesn't start. marimo reads every `.py` file to list the notebooks and gives up after a few seconds (`Timeout during file scan` in its log), so after many new files arrive at once the list is incomplete until the Mac has downloaded them.
+- **The image:** `ghcr.io/sfcal/ml-research-marimo:latest` holds only the Python environment (that repo's `uv.lock`; on x86_64 torch is the CUDA build). The repo's GitHub workflow builds and publishes it when `Dockerfile`, `pyproject.toml` or `uv.lock` change on `main`. Then deploy: every deploy pulls the image again, and a newer one recreates the container, which stops every running notebook. A package added from the browser lasts until then.
+- **Downloads:** Hugging Face and torch-hub files go to `/var/lib/marimo/cache` on the host, which outlives the container.
 
 ## Kasm
 

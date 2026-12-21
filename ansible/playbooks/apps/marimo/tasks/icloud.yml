@@ -1,0 +1,52 @@
+---
+# The notebooks are the ML Research folder in the iCloud Drive of the Mac mini
+# (10.2.0.10), mounted on this host over SSHFS: what marimo saves is a file on
+# the Mac, and iCloud syncs it from there.
+- name: Install sshfs.
+  ansible.builtin.apt:
+    name: sshfs
+    state: present
+
+# This host's own key for the mount, made here and never copied anywhere.
+- name: Create the key for the mount.
+  ansible.builtin.command: >-
+    ssh-keygen -q -t ed25519 -N "" -C marimo-icloud@10.2.0.5
+    -f /root/.ssh/marimo_icloud
+  args:
+    creates: /root/.ssh/marimo_icloud
+
+- name: Read its public half.
+  ansible.builtin.slurp:
+    src: /root/.ssh/marimo_icloud.pub
+  register: marimo_icloud_key
+
+# On the Mac mini the key may only do SFTP, and only from this host. macOS
+# can't hold SFTP to one folder without root, so the key itself reaches every
+# file of smithers; the mount below shows only the one folder.
+- name: Let the key in on the Mac mini, for SFTP only.
+  ansible.posix.authorized_key:
+    user: smithers
+    key: "{{ marimo_icloud_key.content | b64decode }}"
+    key_options: 'restrict,from="10.2.0.5",command="/usr/libexec/sftp-server"'
+  delegate_to: 10.2.0.10
+  become: false
+
+# x-systemd.automount: mounted at first use, and again after it was lost, so
+# with the Mac mini off the folder gives an error instead of an empty folder
+# on this host's disk. uid/gid 1000 is the image's user (marimo); allow_other
+# lets the container in (the mount is root's).
+- name: Add the mount to fstab.
+  ansible.posix.mount:
+    src: "smithers@10.2.0.10:Library/Mobile Documents/com~apple~CloudDocs/Documents/Projects/ML Research"
+    path: /mnt/ml_research
+    fstype: fuse.sshfs
+    opts: "_netdev,x-systemd.automount,allow_other,uid=1000,gid=1000,reconnect,ServerAliveInterval=15,ConnectTimeout=10,IdentityFile=/root/.ssh/marimo_icloud,StrictHostKeyChecking=accept-new"
+    state: present
+    dump: "0"
+    passno: "0"
+
+- name: Start mounting it on demand.
+  ansible.builtin.systemd_service:
+    name: mnt-ml_research.automount
+    state: started
+    daemon_reload: true

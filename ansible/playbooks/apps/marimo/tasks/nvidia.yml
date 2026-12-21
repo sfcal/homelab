@@ -1,0 +1,53 @@
+---
+# --- Driver ---
+# Ubuntu's prebuilt modules for the running kernel: no DKMS, no compiler. The
+# -generic package follows kernel updates.
+- name: Install the NVIDIA driver.
+  ansible.builtin.apt:
+    name:
+      - linux-modules-nvidia-595-server-generic
+      - nvidia-headless-no-dkms-595-server
+      - nvidia-utils-595-server
+    state: present
+  register: marimo_nvidia_driver
+
+# Until the next boot the card stays on the kernel's own driver (nouveau).
+- name: Reboot into the new driver.
+  ansible.builtin.reboot:
+  when: marimo_nvidia_driver is changed
+
+# --- NVIDIA Container Toolkit (lets Docker give a container the GPU) ---
+- name: Add NVIDIA's signing key.
+  ansible.builtin.get_url:
+    url: https://nvidia.github.io/libnvidia-container/gpgkey
+    dest: /usr/share/keyrings/nvidia-container-toolkit-keyring.asc
+    mode: "0644"
+
+# The whole file, so a list left by NVIDIA's install commands is replaced:
+# two lines for one repository with different keys stop apt.
+- name: Add NVIDIA's apt repository.
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/nvidia-container-toolkit.list
+    content: |
+      deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.asc] https://nvidia.github.io/libnvidia-container/stable/deb/amd64 /
+    mode: "0644"
+
+- name: Install the NVIDIA Container Toolkit.
+  ansible.builtin.apt:
+    name: nvidia-container-toolkit
+    state: present
+    update_cache: true
+  register: marimo_nvidia_toolkit
+
+# NVIDIA's own setup step: it adds the `nvidia` runtime to Docker's
+# daemon.json.
+- name: Register the toolkit with Docker.
+  ansible.builtin.command: nvidia-ctk runtime configure --runtime=docker
+  args:
+    creates: /etc/docker/daemon.json
+
+- name: Restart Docker so it sees the toolkit.
+  ansible.builtin.systemd_service:
+    name: docker
+    state: restarted
+  when: marimo_nvidia_toolkit is changed

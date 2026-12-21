@@ -58,7 +58,7 @@ Network ranges: wil=10.2.x.x, ldn=10.3.x.x, ovh=none (VPS 135.148.219.216, tailn
 - Section comments: `# --- Section Name ---`
 
 ### Ansible Playbook Pattern
-Every playbook follows this structure (exceptions: `infrastructure/proxmox/deploy.yml` targets the PVE host itself and `apps/hermes/deploy.yml`, `apps/ignis/deploy.yml`, `apps/calibre/deploy.yml` and `apps/marimo/deploy.yml` the Mac mini in wil, where Hermes, Ignis, Calibre-Web Automated and marimo run in OrbStack containers, as the user `smithers` with no root and everything under `/Users/smithers`; all five skip the `common` role on purpose):
+Every playbook follows this structure (exceptions: `infrastructure/proxmox/deploy.yml` targets the PVE host itself and `apps/hermes/deploy.yml`, `apps/ignis/deploy.yml` and `apps/calibre/deploy.yml` the Mac mini in wil, where Hermes, Ignis and Calibre-Web Automated run in OrbStack containers, as the user `smithers` with no root and everything under `/Users/smithers`; all four skip the `common` role on purpose):
 ```yaml
 ---
 - name: Deploy <Service>
